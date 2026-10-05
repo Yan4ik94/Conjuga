@@ -1,0 +1,10 @@
+{
+  "name": "Conjuga — испанские глаголы",
+  "short_name": "Conjuga",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#5d62d6",
+  "lang": "ru",
+  "description": "Тренажёр спряжения испанских глаголов и времён."
+}

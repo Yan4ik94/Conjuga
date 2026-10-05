@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5d62d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Conjuga">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Conjuga — тренажёр испанских глаголов</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#20201d;--muted:#77736b;--line:#e6e1d7;--accent:#5d62d6;--ok:#277a50;--bad:#b54646}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:22px}
+h1{font-size:30px;margin:0}.sub{color:var(--muted);font-size:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px #00000008}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}label{font-size:13px;color:var(--muted)}
+select,button,input{font:inherit}select,input{width:100%;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px;color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;cursor:pointer}.pill.on{background:#ececff;border-color:#bfc1f2;color:#373b9f}
+.prompt{padding:22px 0 8px;text-align:center}.verb{font-size:16px;color:var(--muted)}.task{font-size:30px;font-weight:750;margin:8px 0}.hint{color:var(--muted);font-size:14px}
+.answer{font-size:22px;text-align:center;padding:14px!important}.actions{display:flex;gap:10px;margin-top:12px}.btn{border:0;border-radius:12px;padding:13px 16px;cursor:pointer;font-weight:650}.primary{background:var(--accent);color:#fff;flex:1}.secondary{background:#efede7;color:var(--ink)}
+.feedback{min-height:66px;margin-top:16px;padding:13px;border-radius:12px;display:none}.feedback.ok{display:block;background:#edf8f1;color:var(--ok)}.feedback.bad{display:block;background:#fff0f0;color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}.stat{background:#f5f3ee;border-radius:12px;padding:10px;text-align:center}.num{font-weight:800;font-size:20px}.lab{font-size:11px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.tiny{font-size:12px;color:var(--muted)}
+.accentbar{display:flex;gap:6px;justify-content:center;margin-top:9px}.accentbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer}
+@media(max-width:560px){.settings{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.task{font-size:25px}.card{padding:17px}.wrap{padding-top:18px}}
+
+body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;padding:18px 14px 42px}
+.top{align-items:flex-start;margin-bottom:14px}
+h1{font-size:34px;letter-spacing:-.5px}
+.top .secondary{font-size:13px;padding:10px 12px;max-width:150px}
+.card{border-radius:18px;padding:18px}
+.settings{grid-template-columns:1fr;gap:10px}
+label{font-size:14px}
+select{font-size:17px;min-height:52px}
+.pills{margin:10px 0 6px;gap:7px}
+.pill{font-size:13px;padding:8px 10px}
+.prompt{padding:20px 4px 12px}
+.verb{font-size:15px}
+.task{font-size:32px;line-height:1.15;margin:7px 0}
+.hint{font-size:13px}
+.answer{font-size:22px!important;min-height:60px}
+.actions{position:sticky;bottom:8px;background:linear-gradient(transparent,#fff 25%);padding-top:12px}
+.btn{min-height:52px}
+.stats{margin-top:18px}
+.feedback{font-size:15px}
+.accentbar{overflow-x:auto;justify-content:flex-start;padding-bottom:2px}
+.accentbar button{min-width:45px;min-height:42px}
+@media(max-width:430px){
+ .top{gap:8px}
+ h1{font-size:31px}
+ .top .secondary{max-width:130px;font-size:12px}
+ .card{padding:15px}
+ .task{font-size:29px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><h1>Conjuga</h1><div class="sub">Испанские глаголы · A2–B1</div></div><button class="btn secondary" id="reset">Сбросить статистику</button></div>
+ <div class="card">
+   <div class="settings">
+    <label>Режим<select id="mode"><option value="all">Все глаголы</option><option value="irregular">Неправильные</option><option value="regular">Правильные</option><option value="mistakes">Мои ошибки</option></select></label>
+    <label>Местоимение<select id="person"><option value="random">Случайное</option><option>yo</option><option>tú</option><option>él/ella/usted</option><option>nosotros/as</option><option>vosotros/as</option><option>ellos/ellas/ustedes</option></select></label>
+   </div>
+   <label>Времена</label><div class="pills" id="tenses"></div>
+   <div class="prompt">
+     <div class="verb" id="verb">tener · Pretérito indefinido</div>
+     <div class="task" id="task">yo → ?</div>
+     <div class="hint" id="hint">завершённое действие в прошлом</div>
+   </div>
+   <input id="answer" class="answer" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Введите форму глагола">
+   <div class="accentbar"><button>á</button><button>é</button><button>í</button><button>ó</button><button>ú</button><button>ü</button><button>ñ</button></div>
+   <div class="actions"><button class="btn primary" id="check">Проверить</button><button class="btn secondary" id="next">Следующий</button></div>
+   <div id="feedback" class="feedback"></div>
+   <div class="stats">
+    <div class="stat"><div class="num" id="total">0</div><div class="lab">ответов</div></div>
+    <div class="stat"><div class="num" id="correct">0</div><div class="lab">правильно</div></div>
+    <div class="stat"><div class="num" id="pct">—</div><div class="lab">точность</div></div>
+    <div class="stat"><div class="num" id="streak">0</div><div class="lab">серия</div></div>
+   </div>
+ </div>
+ <p class="tiny"><b>На iPhone:</b> открывай файл через Safari, а не через просмотрщик ChatGPT. В Safari задания работают интерактивно.<br><br>Подсказка: Enter — проверить ответ / перейти к следующему. Прогресс сохраняется только на этом устройстве.</p>
+</div>
+<script>
+const P=["yo","tú","él/ella/usted","nosotros/as","vosotros/as","ellos/ellas/ustedes"];
+const T={
+presente:{name:"Presente",hint:"настоящее"},
+perfecto:{name:"Pretérito perfecto",hint:"he/has/ha… + participio"},
+indefinido:{name:"Indefinido",hint:"завершённое действие в прошлом"},
+imperfecto:{name:"Imperfecto",hint:"фон, привычка или процесс в прошлом"},
+futuro:{name:"Futuro",hint:"будущее"},
+condicional:{name:"Condicional",hint:"«бы/сделал(а) бы»"}
+};
+const verbs=[
+["hablar",0],["trabajar",0],["estudiar",0],["comprar",0],["viajar",0],["mirar",0],["llamar",0],["necesitar",0],
+["comer",0],["beber",0],["aprender",0],["vender",0],["vivir",0],["escribir",0],["abrir",0],["subir",0],
+["ser",1],["estar",1],["tener",1],["hacer",1],["ir",1],["venir",1],["poder",1],["querer",1],["decir",1],["poner",1],["salir",1],["saber",1],["ver",1],["dar",1],["traer",1],["conocer",1],["pedir",1],["dormir",1],["sentir",1],["preferir",1],["empezar",1],["pensar",1],["volver",1],["jugar",1],["leer",1],["oír",1],["caer",1],["seguir",1],["encontrar",1],["recordar",1],["entender",1],["repetir",1],["morir",1],["conducir",1]
+];
+const special={
+ser:{presente:["soy","eres","es","somos","sois","son"],indefinido:["fui","fuiste","fue","fuimos","fuisteis","fueron"],imperfecto:["era","eras","era","éramos","erais","eran"],futuro:["seré","serás","será","seremos","seréis","serán"],condicional:["sería","serías","sería","seríamos","seríais","serían"],part:"sido"},
+ir:{presente:["voy","vas","va","vamos","vais","van"],indefinido:["fui","fuiste","fue","fuimos","fuisteis","fueron"],imperfecto:["iba","ibas","iba","íbamos","ibais","iban"],part:"ido"},
+estar:{presente:["estoy","estás","está","estamos","estáis","están"],indefinido:["estuve","estuviste","estuvo","estuvimos","estuvisteis","estuvieron"],part:"estado"},
+tener:{presente:["tengo","tienes","tiene","tenemos","tenéis","tienen"],indefinido:["tuve","tuviste","tuvo","tuvimos","tuvisteis","tuvieron"],stem:"tendr",part:"tenido"},
+hacer:{presente:["hago","haces","hace","hacemos","hacéis","hacen"],indefinido:["hice","hiciste","hizo","hicimos","hicisteis","hicieron"],stem:"har",part:"hecho"},
+venir:{presente:["vengo","vienes","viene","venimos","venís","vienen"],indefinido:["vine","viniste","vino","vinimos","vinisteis","vinieron"],stem:"vendr",part:"venido"},
+poder:{presente:["puedo","puedes","puede","podemos","podéis","pueden"],indefinido:["pude","pudiste","pudo","pudimos","pudisteis","pudieron"],stem:"podr",part:"podido"},
+querer:{presente:["quiero","quieres","quiere","queremos","queréis","quieren"],indefinido:["quise","quisiste","quiso","quisimos","quisisteis","quisieron"],stem:"querr",part:"querido"},
+decir:{presente:["digo","dices","dice","decimos","decís","dicen"],indefinido:["dije","dijiste","dijo","dijimos","dijisteis","dijeron"],stem:"dir",part:"dicho"},
+poner:{presente:["pongo","pones","pone","ponemos","ponéis","ponen"],indefinido:["puse","pusiste","puso","pusimos","pusisteis","pusieron"],stem:"pondr",part:"puesto"},
+salir:{presente:["salgo","sales","sale","salimos","salís","salen"],stem:"saldr",part:"salido"},
+saber:{presente:["sé","sabes","sabe","sabemos","sabéis","saben"],indefinido:["supe","supiste","supo","supimos","supisteis","supieron"],stem:"sabr",part:"sabido"},
+ver:{presente:["veo","ves","ve","vemos","veis","ven"],indefinido:["vi","viste","vio","vimos","visteis","vieron"],imperfecto:["veía","veías","veía","veíamos","veíais","veían"],part:"visto"},
+dar:{presente:["doy","das","da","damos","dais","dan"],indefinido:["di","diste","dio","dimos","disteis","dieron"],part:"dado"},
+traer:{presente:["traigo","traes","trae","traemos","traéis","traen"],indefinido:["traje","trajiste","trajo","trajimos","trajisteis","trajeron"],part:"traído"},
+leer:{indefinido:["leí","leíste","leyó","leímos","leísteis","leyeron"],part:"leído"},
+oír:{presente:["oigo","oyes","oye","oímos","oís","oyen"],indefinido:["oí","oíste","oyó","oímos","oísteis","oyeron"],part:"oído"},
+caer:{presente:["caigo","caes","cae","caemos","caéis","caen"],indefinido:["caí","caíste","cayó","caímos","caísteis","cayeron"],part:"caído"},
+conducir:{presente:["conduzco","conduces","conduce","conducimos","conducís","conducen"],indefinido:["conduje","condujiste","condujo","condujimos","condujisteis","condujeron"]},
+pedir:{presente:["pido","pides","pide","pedimos","pedís","piden"],indefinido:["pedí","pediste","pidió","pedimos","pedisteis","pidieron"]},
+dormir:{presente:["duermo","duermes","duerme","dormimos","dormís","duermen"],indefinido:["dormí","dormiste","durmió","dormimos","dormisteis","durmieron"]},
+sentir:{presente:["siento","sientes","siente","sentimos","sentís","sienten"],indefinido:["sentí","sentiste","sintió","sentimos","sentisteis","sintieron"]},
+preferir:{presente:["prefiero","prefieres","prefiere","preferimos","preferís","prefieren"],indefinido:["preferí","preferiste","prefirió","preferimos","preferisteis","prefirieron"]},
+empezar:{presente:["empiezo","empiezas","empieza","empezamos","empezáis","empiezan"],indefinido:["empecé","empezaste","empezó","empezamos","empezasteis","empezaron"]},
+pensar:{presente:["pienso","piensas","piensa","pensamos","pensáis","piensan"]},
+volver:{presente:["vuelvo","vuelves","vuelve","volvemos","volvéis","vuelven"],part:"vuelto"},
+jugar:{presente:["juego","juegas","juega","jugamos","jugáis","juegan"],indefinido:["jugué","jugaste","jugó","jugamos","jugasteis","jugaron"]},
+seguir:{presente:["sigo","sigues","sigue","seguimos","seguís","siguen"],indefinido:["seguí","seguiste","siguió","seguimos","seguisteis","siguieron"]},
+encontrar:{presente:["encuentro","encuentras","encuentra","encontramos","encontráis","encuentran"]},
+recordar:{presente:["recuerdo","recuerdas","recuerda","recordamos","recordáis","recuerdan"]},
+entender:{presente:["entiendo","entiendes","entiende","entendemos","entendéis","entienden"]},
+repetir:{presente:["repito","repites","repite","repetimos","repetís","repiten"],indefinido:["repetí","repetiste","repitió","repetimos","repetisteis","repitieron"]},
+morir:{presente:["muero","mueres","muere","morimos","morís","mueren"],indefinido:["morí","moriste","murió","morimos","moristeis","murieron"],part:"muerto"}
+};
+const futureEnd=["é","ás","á","emos","éis","án"], condEnd=["ía","ías","ía","íamos","íais","ían"];
+function conj(v,t,p){
+ let s=special[v]||{}; if(s[t]) return s[t][p];
+ let type=v.endsWith("ar")?"ar":v.endsWith("er")?"er":"ir", root=v.slice(0,-2);
+ if(t==="perfecto"){let haber=["he","has","ha","hemos","habéis","han"][p]; let part=s.part||(root+(type==="ar"?"ado":"ido"));return haber+" "+part}
+ if(t==="futuro"||t==="condicional"){let stem=s.stem||v;return stem+(t==="futuro"?futureEnd:condEnd)[p]}
+ if(t==="presente"){let e=type==="ar"?["o","as","a","amos","áis","an"]:type==="er"?["o","es","e","emos","éis","en"]:["o","es","e","imos","ís","en"];return root+e[p]}
+ if(t==="imperfecto"){let e=type==="ar"?["aba","abas","aba","ábamos","abais","aban"]:["ía","ías","ía","íamos","íais","ían"];return root+e[p]}
+ if(t==="indefinido"){let e=type==="ar"?["é","aste","ó","amos","asteis","aron"]:["í","iste","ió","imos","isteis","ieron"];return root+e[p]}
+}
+let state=JSON.parse(localStorage.getItem("conjugaStats")||'{"total":0,"correct":0,"streak":0,"mistakes":[]}');
+let current=null, checked=false, active=new Set(Object.keys(T));
+const tenseBox=document.getElementById("tenses");
+Object.entries(T).forEach(([k,x])=>{let b=document.createElement("button");b.className="pill on";b.textContent=x.name;b.onclick=()=>{if(active.has(k)&&active.size>1){active.delete(k);b.classList.remove("on")}else if(!active.has(k)){active.add(k);b.classList.add("on")}next()};tenseBox.appendChild(b)});
+function pool(){
+ let mode=document.getElementById("mode").value;
+ if(mode==="mistakes"){let names=[...new Set(state.mistakes.map(x=>x.v))];let a=verbs.filter(x=>names.includes(x[0]));return a.length?a:verbs}
+ return verbs.filter(x=>mode==="all"||x[1]===(mode==="irregular"?1:0));
+}
+function next(){
+ let a=pool(), v=a[Math.floor(Math.random()*a.length)][0], ts=[...active],t=ts[Math.floor(Math.random()*ts.length)];
+ let ps=document.getElementById("person").value,p=ps==="random"?Math.floor(Math.random()*6):P.indexOf(ps);
+ current={v,t,p,ans:conj(v,t,p)}; checked=false;
+ document.getElementById("verb").textContent=v+" · "+T[t].name;
+ document.getElementById("task").textContent=P[p]+" → ?";
+ document.getElementById("hint").textContent=T[t].hint;
+ let inp=document.getElementById("answer");inp.value="";setTimeout(()=>inp.focus(),50);
+ let f=document.getElementById("feedback");f.className="feedback";f.textContent="";
+}
+function save(){localStorage.setItem("conjugaStats",JSON.stringify(state));render()}
+function render(){
+ document.getElementById("total").textContent=state.total;
+ document.getElementById("correct").textContent=state.correct;
+ document.getElementById("pct").textContent=state.total?Math.round(state.correct/state.total*100)+"%":"—";
+ document.getElementById("streak").textContent=state.streak;
+}
+function norm(x){return x.trim().toLocaleLowerCase("es")}
+function check(){
+ if(checked){next();return} let val=norm(document.getElementById("answer").value);if(!val)return;
+ checked=true;state.total++;let ok=val===norm(current.ans),f=document.getElementById("feedback");
+ if(ok){state.correct++;state.streak++;f.className="feedback ok";f.innerHTML="<b>✓ Правильно:</b> "+current.ans}
+ else{state.streak=0;state.mistakes.push({v:current.v,t:current.t,p:current.p});if(state.mistakes.length>200)state.mistakes.shift();f.className="feedback bad";f.innerHTML="<b>✗ Правильный ответ:</b> "+current.ans+"<br><span class='tiny'>"+current.v+" · "+T[current.t].name+" · "+P[current.p]+"</span>"}
+ save()
+}
+document.getElementById("check").onclick=check;document.getElementById("next").onclick=next;
+document.getElementById("mode").onchange=next;document.getElementById("person").onchange=next;
+document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}});
+document.querySelectorAll(".accentbar button").forEach(b=>b.onclick=()=>{let i=document.getElementById("answer");let a=i.selectionStart,c=i.selectionEnd;i.value=i.value.slice(0,a)+b.textContent+i.value.slice(c);i.focus();i.selectionStart=i.selectionEnd=a+1});
+document.getElementById("reset").onclick=()=>{if(confirm("Сбросить всю статистику и список ошибок?")){state={total:0,correct:0,streak:0,mistakes:[]};save();next()}};
+document.addEventListener("DOMContentLoaded",()=>{render();next();});
+if(document.readyState!=="loading"){render();next();}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+}
+</script>
+</body></html>
