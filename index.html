@@ -3,12 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#5d62d6">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Conjuga">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
 <title>Conjuga — тренажёр испанских глаголов</title>
 <style>
 :root{--bg:#f6f4ee;--card:#fff;--ink:#20201d;--muted:#77736b;--line:#e6e1d7;--accent:#5d62d6;--ok:#277a50;--bad:#b54646}
@@ -25,37 +19,7 @@ select,button,input{font:inherit}select,input{width:100%;margin-top:5px;border:1
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.tiny{font-size:12px;color:var(--muted)}
 .accentbar{display:flex;gap:6px;justify-content:center;margin-top:9px}.accentbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer}
 @media(max-width:560px){.settings{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.task{font-size:25px}.card{padding:17px}.wrap{padding-top:18px}}
-
-body{overflow-x:hidden;-webkit-text-size-adjust:100%}
-.wrap{max-width:680px;padding:18px 14px 42px}
-.top{align-items:flex-start;margin-bottom:14px}
-h1{font-size:34px;letter-spacing:-.5px}
-.top .secondary{font-size:13px;padding:10px 12px;max-width:150px}
-.card{border-radius:18px;padding:18px}
-.settings{grid-template-columns:1fr;gap:10px}
-label{font-size:14px}
-select{font-size:17px;min-height:52px}
-.pills{margin:10px 0 6px;gap:7px}
-.pill{font-size:13px;padding:8px 10px}
-.prompt{padding:20px 4px 12px}
-.verb{font-size:15px}
-.task{font-size:32px;line-height:1.15;margin:7px 0}
-.hint{font-size:13px}
-.answer{font-size:22px!important;min-height:60px}
-.actions{position:sticky;bottom:8px;background:linear-gradient(transparent,#fff 25%);padding-top:12px}
-.btn{min-height:52px}
-.stats{margin-top:18px}
-.feedback{font-size:15px}
-.accentbar{overflow-x:auto;justify-content:flex-start;padding-bottom:2px}
-.accentbar button{min-width:45px;min-height:42px}
-@media(max-width:430px){
- .top{gap:8px}
- h1{font-size:31px}
- .top .secondary{max-width:130px;font-size:12px}
- .card{padding:15px}
- .task{font-size:29px}
-}
-
+@media(max-width:560px){.wrap{padding:16px 12px 36px}.top{align-items:flex-start}h1{font-size:28px}.task{font-size:23px;overflow-wrap:anywhere}.actions{position:sticky;bottom:6px;background:linear-gradient(transparent,var(--card) 28%);padding-top:10px}}
 </style>
 </head>
 <body>
@@ -63,14 +27,15 @@ select{font-size:17px;min-height:52px}
  <div class="top"><div><h1>Conjuga</h1><div class="sub">Испанские глаголы · A2–B1</div></div><button class="btn secondary" id="reset">Сбросить статистику</button></div>
  <div class="card">
    <div class="settings">
+    <label>Тип упражнения<select id="exerciseType"><option value="conjugation">Спряжение глаголов</option><option value="context">Indicativo или Subjuntivo в контексте</option></select></label>
     <label>Режим<select id="mode"><option value="all">Все глаголы</option><option value="irregular">Неправильные</option><option value="regular">Правильные</option><option value="mistakes">Мои ошибки</option></select></label>
     <label>Местоимение<select id="person"><option value="random">Случайное</option><option>yo</option><option>tú</option><option>él/ella/usted</option><option>nosotros/as</option><option>vosotros/as</option><option>ellos/ellas/ustedes</option></select></label>
    </div>
    <label>Времена</label><div class="pills" id="tenses"></div>
    <div class="prompt">
-     <div class="verb" id="verb">tener · Pretérito indefinido</div>
-     <div class="task" id="task">yo → ?</div>
-     <div class="hint" id="hint">завершённое действие в прошлом</div>
+     <div class="verb" id="verb"></div>
+     <div class="task" id="task"></div>
+     <div class="hint" id="hint"></div>
    </div>
    <input id="answer" class="answer" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Введите форму глагола">
    <div class="accentbar"><button>á</button><button>é</button><button>í</button><button>ó</button><button>ú</button><button>ü</button><button>ñ</button></div>
@@ -83,7 +48,7 @@ select{font-size:17px;min-height:52px}
     <div class="stat"><div class="num" id="streak">0</div><div class="lab">серия</div></div>
    </div>
  </div>
- <p class="tiny"><b>На iPhone:</b> открывай файл через Safari, а не через просмотрщик ChatGPT. В Safari задания работают интерактивно.<br><br>Подсказка: Enter — проверить ответ / перейти к следующему. Прогресс сохраняется только на этом устройстве.</p>
+ <p class="tiny">Подсказка: Enter — проверить ответ / перейти к следующему. Прогресс сохраняется только на этом устройстве.</p>
 </div>
 <script>
 const P=["yo","tú","él/ella/usted","nosotros/as","vosotros/as","ellos/ellas/ustedes"];
@@ -93,12 +58,37 @@ perfecto:{name:"Pretérito perfecto",hint:"he/has/ha… + participio"},
 indefinido:{name:"Indefinido",hint:"завершённое действие в прошлом"},
 imperfecto:{name:"Imperfecto",hint:"фон, привычка или процесс в прошлом"},
 futuro:{name:"Futuro",hint:"будущее"},
-condicional:{name:"Condicional",hint:"«бы/сделал(а) бы»"}
+condicional:{name:"Condicional",hint:"«бы/сделал(а) бы»"},
+subjuntivo:{name:"Presente de subjuntivo",hint:"желание, сомнение, эмоция, необходимость: que…"},
+imperativo_afirmativo:{name:"Imperativo afirmativo",hint:"утвердительная команда: ¡Habla! — Говори!"},
+imperativo_negativo:{name:"Imperativo negativo",hint:"отрицательная команда: ¡No hables! — Не говори!"}
 };
 const verbs=[
 ["hablar",0],["trabajar",0],["estudiar",0],["comprar",0],["viajar",0],["mirar",0],["llamar",0],["necesitar",0],
 ["comer",0],["beber",0],["aprender",0],["vender",0],["vivir",0],["escribir",0],["abrir",0],["subir",0],
 ["ser",1],["estar",1],["tener",1],["hacer",1],["ir",1],["venir",1],["poder",1],["querer",1],["decir",1],["poner",1],["salir",1],["saber",1],["ver",1],["dar",1],["traer",1],["conocer",1],["pedir",1],["dormir",1],["sentir",1],["preferir",1],["empezar",1],["pensar",1],["volver",1],["jugar",1],["leer",1],["oír",1],["caer",1],["seguir",1],["encontrar",1],["recordar",1],["entender",1],["repetir",1],["morir",1],["conducir",1]
+];
+const contextExercises=[
+{s:"Creo que Ana ___ razón.",v:"tener",p:2,a:"tiene",why:"Creo que выражает уверенность: indicativo."},
+{s:"No creo que Ana ___ razón.",v:"tener",p:2,a:"tenga",why:"No creo que выражает сомнение: subjuntivo."},
+{s:"Espero que tú ___ mañana.",v:"venir",p:1,a:"vengas",why:"Надежда или желание (esperar que) требуют subjuntivo."},
+{s:"Sé que ellos ___ en casa.",v:"estar",p:5,a:"están",why:"Sé que сообщает о факте: indicativo."},
+{s:"Es posible que nosotros ___ tarde.",v:"llegar",p:3,a:"lleguemos",why:"Es posible que выражает возможность: subjuntivo."},
+{s:"Me alegra que tú ___ aquí.",v:"estar",p:1,a:"estés",why:"Эмоция (me alegra que) требует subjuntivo."},
+{s:"Es verdad que él ___ mucho.",v:"trabajar",p:2,a:"trabaja",why:"Es verdad que подтверждает факт: indicativo."},
+{s:"Quiero que vosotros ___ ejercicio.",v:"hacer",p:4,a:"hagáis",why:"Желание (querer que) требует subjuntivo."},
+{s:"Dudo que ella ___ venir.",v:"poder",p:2,a:"pueda",why:"Dudar que выражает сомнение: subjuntivo."},
+{s:"Tengo un piso que ___ terraza.",v:"tener",p:2,a:"tiene",why:"Конкретная существующая квартира: indicativo."},
+{s:"Busco un piso que ___ terraza.",v:"tener",p:2,a:"tenga",why:"Неизвестная/неопределённая квартира: subjuntivo."},
+{s:"Aunque ___, voy a salir. (llover)",v:"llover",p:3,a:"llueva",why:"Дождь возможен или не подтверждён: subjuntivo."},
+{s:"Aunque ___, salgo sin paraguas. (llover)",v:"llover",p:3,a:"llueve",why:"Дождь представлен как реальный факт: indicativo."},
+{s:"Cuando ___ tiempo, te llamaré. (tener)",v:"tener",p:1,a:"tenga",why:"Будущее действие после cuando: subjuntivo."},
+{s:"Cuando ___ tiempo, siempre leo. (tener)",v:"tener",p:1,a:"tengo",why:"Регулярное действие: indicativo."},
+{s:"No es cierto que ellos ___ la respuesta. (saber)",v:"saber",p:5,a:"sepan",why:"Отрицание уверенности требует subjuntivo."},
+{s:"Está claro que nosotros ___ mucho. (aprender)",v:"aprender",p:3,a:"aprendemos",why:"Está claro que вводит факт: indicativo."},
+{s:"Ojalá ___ buen tiempo mañana. (hacer)",v:"hacer",p:3,a:"haga",why:"Ojalá требует subjuntivo."},
+{s:"Me parece que ellos ___ razón. (tener)",v:"tener",p:5,a:"tienen",why:"Утвердительное мнение: indicativo."},
+{s:"No me parece que ellos ___ razón. (tener)",v:"tener",p:5,a:"tengan",why:"Отрицательное мнение выражает сомнение: subjuntivo."}
 ];
 const special={
 ser:{presente:["soy","eres","es","somos","sois","son"],indefinido:["fui","fuiste","fue","fuimos","fuisteis","fueron"],imperfecto:["era","eras","era","éramos","erais","eran"],futuro:["seré","serás","será","seremos","seréis","serán"],condicional:["sería","serías","sería","seríamos","seríais","serían"],part:"sido"},
@@ -136,9 +126,33 @@ repetir:{presente:["repito","repites","repite","repetimos","repetís","repiten"]
 morir:{presente:["muero","mueres","muere","morimos","morís","mueren"],indefinido:["morí","moriste","murió","morimos","moristeis","murieron"],part:"muerto"}
 };
 const futureEnd=["é","ás","á","emos","éis","án"], condEnd=["ía","ías","ía","íamos","íais","ían"];
+const subjStems={
+ ser:["se","se","se","se","se","se"],ir:["vay","vay","vay","vay","vay","vay"],estar:["est","est","est","est","est","est"],dar:["d","d","d","d","d","d"],saber:["sep","sep","sep","sep","sep","sep"],
+ tener:["teng","teng","teng","teng","teng","teng"],hacer:["hag","hag","hag","hag","hag","hag"],venir:["veng","veng","veng","veng","veng","veng"],poder:["pued","pued","pued","pod","pod","pued"],querer:["quier","quier","quier","quer","quer","quier"],
+ decir:["dig","dig","dig","dig","dig","dig"],poner:["pong","pong","pong","pong","pong","pong"],salir:["salg","salg","salg","salg","salg","salg"],traer:["traig","traig","traig","traig","traig","traig"],conocer:["conozc","conozc","conozc","conozc","conozc","conozc"],
+ ver:["ve","ve","ve","ve","ve","ve"],leer:["le","le","le","le","le","le"],oír:["oig","oig","oig","oig","oig","oig"],caer:["caig","caig","caig","caig","caig","caig"],conducir:["conduzc","conduzc","conduzc","conduzc","conduzc","conduzc"],
+ pedir:["pid","pid","pid","pid","pid","pid"],dormir:["duerm","duerm","duerm","durm","durm","duerm"],sentir:["sient","sient","sient","sint","sint","sient"],preferir:["prefier","prefier","prefier","prefir","prefir","prefier"],
+ empezar:["empiec","empiec","empiec","empec","empec","empiec"],pensar:["piens","piens","piens","pens","pens","piens"],volver:["vuelv","vuelv","vuelv","volv","volv","vuelv"],jugar:["juegu","juegu","juegu","juegu","juegu","juegu"],seguir:["sig","sig","sig","sig","sig","sig"],
+ encontrar:["encuentr","encuentr","encuentr","encontr","encontr","encuentr"],recordar:["recuerd","recuerd","recuerd","record","record","recuerd"],entender:["entiend","entiend","entiend","entend","entend","entiend"],repetir:["repit","repit","repit","repit","repit","repit"],morir:["muer","muer","muer","mur","mur","muer"]
+};
+function subj(v,p){
+ let type=v.endsWith("ar")?"ar":v.endsWith("er")?"er":"ir", root=v.slice(0,-2);
+ let stem=(subjStems[v]||[])[p];
+ if(!stem){let yo=(special[v]?.presente?.[0])||root+"o";stem=yo.endsWith("o")?yo.slice(0,-1):yo;}
+ let endings=type==="ar"?["e","es","e","emos","éis","en"]:["a","as","a","amos","áis","an"];
+ return stem+endings[p];
+}
 function conj(v,t,p){
  let s=special[v]||{}; if(s[t]) return s[t][p];
  let type=v.endsWith("ar")?"ar":v.endsWith("er")?"er":"ir", root=v.slice(0,-2);
+ if(t==="subjuntivo") return v==="dar"?["dé","des","dé","demos","deis","den"][p]:subj(v,p);
+ if(t==="imperativo_negativo") return "no "+(v==="dar"?["dé","des","dé","demos","deis","den"][p]:subj(v,p));
+ if(t==="imperativo_afirmativo"){
+   // Imperative has no first-person singular; p=1 is tú, p=2 usted, p=3 nosotros, p=4 vosotros, p=5 ustedes.
+   if(p===1){let irregular={decir:"di",hacer:"haz",ir:"ve",poner:"pon",salir:"sal",ser:"sé",tener:"ten",venir:"ven"};return irregular[v]||conj(v,"presente",2)}
+   if(p===4)return root+(type==="ar"?"ad":type==="er"?"ed":"id");
+   return subj(v,p);
+ }
  if(t==="perfecto"){let haber=["he","has","ha","hemos","habéis","han"][p]; let part=s.part||(root+(type==="ar"?"ado":"ido"));return haber+" "+part}
  if(t==="futuro"||t==="condicional"){let stem=s.stem||v;return stem+(t==="futuro"?futureEnd:condEnd)[p]}
  if(t==="presente"){let e=type==="ar"?["o","as","a","amos","áis","an"]:type==="er"?["o","es","e","emos","éis","en"]:["o","es","e","imos","ís","en"];return root+e[p]}
@@ -155,14 +169,24 @@ function pool(){
  return verbs.filter(x=>mode==="all"||x[1]===(mode==="irregular"?1:0));
 }
 function next(){
- let a=pool(), v=a[Math.floor(Math.random()*a.length)][0], ts=[...active],t=ts[Math.floor(Math.random()*ts.length)];
- let ps=document.getElementById("person").value,p=ps==="random"?Math.floor(Math.random()*6):P.indexOf(ps);
- current={v,t,p,ans:conj(v,t,p)}; checked=false;
- document.getElementById("verb").textContent=v+" · "+T[t].name;
- document.getElementById("task").textContent=P[p]+" → ?";
- document.getElementById("hint").textContent=T[t].hint;
- let inp=document.getElementById("answer");inp.value="";setTimeout(()=>inp.focus(),50);
  let f=document.getElementById("feedback");f.className="feedback";f.textContent="";
+ let inp=document.getElementById("answer");inp.value="";
+ if(document.getElementById("exerciseType").value==="context"){
+  let q=contextExercises[Math.floor(Math.random()*contextExercises.length)];
+  current={v:q.v,t:"context",p:q.p,ans:q.a,why:q.why};checked=false;
+  document.getElementById("verb").textContent="Выбери наклонение по смыслу";
+  document.getElementById("task").textContent=q.s;
+  document.getElementById("hint").textContent="Впиши только форму глагола; определи: Indicativo или Subjuntivo";
+ }else{
+  let a=pool(),v=a[Math.floor(Math.random()*a.length)][0],ts=[...active],t=ts[Math.floor(Math.random()*ts.length)];
+  let ps=document.getElementById("person").value,p=ps==="random"?Math.floor(Math.random()*(ts.some(x=>x.startsWith("imperativo"))?5:6))+(ts.some(x=>x.startsWith("imperativo"))?1:0):P.indexOf(ps);
+  if(t.startsWith("imperativo")&&p===0)p=1;
+  current={v,t,p,ans:conj(v,t,p)};checked=false;
+  document.getElementById("verb").textContent=v+" · "+T[t].name;
+  document.getElementById("task").textContent=(t.startsWith("imperativo")?["","tú","usted","nosotros/as","vosotros/as","ustedes"][p]:P[p])+" → ?";
+  document.getElementById("hint").textContent=T[t].hint;
+ }
+ setTimeout(()=>inp.focus(),50);
 }
 function save(){localStorage.setItem("conjugaStats",JSON.stringify(state));render()}
 function render(){
@@ -175,21 +199,17 @@ function norm(x){return x.trim().toLocaleLowerCase("es")}
 function check(){
  if(checked){next();return} let val=norm(document.getElementById("answer").value);if(!val)return;
  checked=true;state.total++;let ok=val===norm(current.ans),f=document.getElementById("feedback");
- if(ok){state.correct++;state.streak++;f.className="feedback ok";f.innerHTML="<b>✓ Правильно:</b> "+current.ans}
- else{state.streak=0;state.mistakes.push({v:current.v,t:current.t,p:current.p});if(state.mistakes.length>200)state.mistakes.shift();f.className="feedback bad";f.innerHTML="<b>✗ Правильный ответ:</b> "+current.ans+"<br><span class='tiny'>"+current.v+" · "+T[current.t].name+" · "+P[current.p]+"</span>"}
+ if(ok){state.correct++;state.streak++;f.className="feedback ok";f.innerHTML="<b>✓ Правильно:</b> "+current.ans+(current.why?"<br><span class=\"tiny\">"+current.why+"</span>":"")}
+ else{state.streak=0;state.mistakes.push({v:current.v,t:current.t,p:current.p});if(state.mistakes.length>200)state.mistakes.shift();f.className="feedback bad";f.innerHTML="<b>✗ Правильный ответ:</b> "+current.ans+(current.why?"<br><span class=\"tiny\">"+current.why+"</span>":"<br><span class=\"tiny\">"+current.v+" · "+T[current.t].name+" · "+P[current.p]+"</span>")}
  save()
 }
 document.getElementById("check").onclick=check;document.getElementById("next").onclick=next;
+document.getElementById("exerciseType").onchange=()=>{let c=document.getElementById("exerciseType").value==="context";document.getElementById("mode").disabled=c;document.getElementById("person").disabled=c;document.getElementById("tenses").style.opacity=c?".35":"1";next()};
 document.getElementById("mode").onchange=next;document.getElementById("person").onchange=next;
 document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}});
 document.querySelectorAll(".accentbar button").forEach(b=>b.onclick=()=>{let i=document.getElementById("answer");let a=i.selectionStart,c=i.selectionEnd;i.value=i.value.slice(0,a)+b.textContent+i.value.slice(c);i.focus();i.selectionStart=i.selectionEnd=a+1});
 document.getElementById("reset").onclick=()=>{if(confirm("Сбросить всю статистику и список ошибок?")){state={total:0,correct:0,streak:0,mistakes:[]};save();next()}};
 document.addEventListener("DOMContentLoaded",()=>{render();next();});
 if(document.readyState!=="loading"){render();next();}
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
-}
 </script>
 </body></html>
